@@ -1,0 +1,79 @@
+databases:
+  - name: crm-sales-db
+    databaseName: crm_sales
+    user: crm_sales
+    plan: free
+
+services:
+  # Web service (Rails + Puma)
+  - type: web
+    name: crm-sales-web
+    runtime: ruby
+    plan: free
+    buildCommand: "./bin/render-build.sh"
+    startCommand: "bundle exec puma -C config/puma.rb"
+    healthCheckPath: /up
+    envVars:
+      - key: RAILS_ENV
+        value: production
+      - key: RAILS_LOG_TO_STDOUT
+        value: "true"
+      - key: RAILS_SERVE_STATIC_FILES
+        value: "true"
+      - key: RAILS_MASTER_KEY
+        sync: false  # Lo pegas manualmente en el dashboard
+      - key: DATABASE_URL
+        fromDatabase:
+          name: crm-sales-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: crm-sales-redis
+          type: redis
+          property: connectionString
+      - key: APIFY_API_TOKEN
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: GOOGLE_PAGESPEED_API_KEY
+        sync: false
+
+  # Worker service (Sidekiq)
+  - type: worker
+    name: crm-sales-worker
+    runtime: ruby
+    plan: free
+    buildCommand: "bundle install"
+    startCommand: "bundle exec sidekiq -C config/sidekiq.yml"
+    envVars:
+      - key: RAILS_ENV
+        value: production
+      - key: RAILS_MASTER_KEY
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: crm-sales-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          name: crm-sales-redis
+          type: redis
+          property: connectionString
+      - key: APIFY_API_TOKEN
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+
+  # Redis (para Sidekiq + cache)
+  - type: redis
+    name: crm-sales-redis
+    plan: free
+    maxmemoryPolicy: noeviction
