@@ -1,0 +1,27 @@
+<% total_prospects ||= Prospect.count %>
+<% without_website ||= Prospect.without_website.count %>
+<% low_seo_count   ||= Prospect.with_low_seo.count %>
+<% found_this_week ||= Prospect.found_this_week.count %>
+
+<div id="dashboard_stats" class="stats stats-horizontal bg-base-100 shadow-sm w-full">
+  <div class="stat">
+    <div class="stat-title">Total Prospectos</div>
+    <div class="stat-value text-primary"><%= total_prospects %></div>
+    <div class="stat-desc">Acumulado</div>
+  </div>
+  <div class="stat">
+    <div class="stat-title">Sin Sitio Web</div>
+    <div class="stat-value text-warning"><%= without_website %></div>
+    <div class="stat-desc">Oportunidad de venta</div>
+  </div>
+  <div class="stat">
+    <div class="stat-title">SEO Bajo &lt;50</div>
+    <div class="stat-value text-error"><%= low_seo_count %></div>
+    <div class="stat-desc">Necesitan ayuda</div>
+  </div>
+  <div class="stat">
+    <div class="stat-title">Esta Semana</div>
+    <div class="stat-value text-secondary"><%= found_this_week %></div>
+    <div class="stat-desc">Nuevos prospectos</div>
+  </div>
+</div>

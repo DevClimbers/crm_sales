@@ -1,0 +1,12 @@
+<div id="<%= dom_id(activity) %>" class="flex items-start gap-3 py-2 border-b border-base-200 last:border-0">
+  <div class="badge <%= activity_type_badge(activity.activity_type) %> badge-sm shrink-0 mt-0.5">
+    <%= activity.activity_type %>
+  </div>
+  <p class="text-sm flex-1"><%= activity.description %></p>
+  <div class="flex items-center gap-2 shrink-0">
+    <span class="text-xs text-base-content/40"><%= activity.created_at.strftime("%d/%m/%Y") %></span>
+    <%= button_to "✕", prospect_activity_path(activity.prospect_id, activity), method: :delete,
+        class: "btn btn-ghost btn-xs text-error",
+        data: { turbo_confirm: "¿Eliminar esta actividad?" } %>
+  </div>
+</div>

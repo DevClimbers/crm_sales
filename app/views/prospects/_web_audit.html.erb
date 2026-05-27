@@ -1,0 +1,92 @@
+<div class="card bg-base-100 shadow-sm">
+  <div class="card-body">
+    <div class="flex items-center justify-between">
+      <h2 class="card-title text-sm">Auditoría Web</h2>
+      <% if prospect.has_website? %>
+        <%= button_to "Re-auditar", prospect_web_audit_path(prospect), method: :post,
+            class: "btn btn-ghost btn-xs" %>
+      <% end %>
+    </div>
+
+    <% if !prospect.has_website? %>
+      <div class="alert mt-2">
+        <span class="text-sm">Este prospecto no tiene sitio web registrado.</span>
+      </div>
+
+    <% elsif web_audit.nil? %>
+      <div class="flex items-center gap-3 mt-2">
+        <span class="loading loading-spinner loading-sm text-primary"></span>
+        <span class="text-sm text-base-content/60">Auditoría pendiente...</span>
+      </div>
+
+    <% else %>
+      <div class="grid grid-cols-3 gap-4 mt-3">
+        <% [["Performance", web_audit.performance_score], ["SEO", web_audit.seo_score], ["Accesibilidad", web_audit.accessibility_score]].each do |label, score| %>
+          <div class="text-center">
+            <p class="text-xs text-base-content/50 mb-2"><%= label %></p>
+            <div class="radial-progress text-sm font-bold <%= score_badge_class(score) %>"
+                 style="--value:<%= score || 0 %>; --size:4rem; --thickness:4px;"
+                 role="progressbar">
+              <%= score || "—" %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="flex flex-wrap gap-2 mt-4">
+        <div class="badge <%= web_audit.has_ssl? ? 'badge-success' : 'badge-error' %> badge-sm gap-1">
+          <%= web_audit.has_ssl? ? "✓" : "✗" %> SSL
+        </div>
+        <div class="badge <%= web_audit.is_mobile_friendly? ? 'badge-success' : 'badge-error' %> badge-sm gap-1">
+          <%= web_audit.is_mobile_friendly? ? "✓" : "✗" %> Mobile
+        </div>
+        <div class="badge <%= web_audit.has_meta_title? ? 'badge-success' : 'badge-error' %> badge-sm gap-1">
+          <%= web_audit.has_meta_title? ? "✓" : "✗" %> Meta título
+        </div>
+        <div class="badge <%= web_audit.has_meta_description? ? 'badge-success' : 'badge-error' %> badge-sm gap-1">
+          <%= web_audit.has_meta_description? ? "✓" : "✗" %> Meta desc
+        </div>
+        <div class="badge <%= web_audit.has_h1? ? 'badge-success' : 'badge-error' %> badge-sm gap-1">
+          <%= web_audit.has_h1? ? "✓" : "✗" %> H1
+        </div>
+        <% if web_audit.load_time_seconds %>
+          <div class="badge badge-ghost badge-sm"><%= web_audit.load_time_seconds %>s carga</div>
+        <% end %>
+      </div>
+
+      <% if web_audit.ai_analysis.present? %>
+        <% analysis = web_audit.ai_analysis.with_indifferent_access %>
+        <% if analysis[:summary].present? %>
+          <p class="text-sm text-base-content/70 italic mt-3"><%= analysis[:summary] %></p>
+        <% end %>
+
+        <% if analysis[:issues].present? %>
+          <div class="mt-3">
+            <p class="text-xs font-semibold text-base-content/50 uppercase tracking-wide mb-2">Issues</p>
+            <div class="space-y-1">
+              <% Array(analysis[:issues]).first(5).each do |issue| %>
+                <div class="alert alert-<%= issue['severity'] == 'high' ? 'error' : issue['severity'] == 'medium' ? 'warning' : 'info' %> py-2 text-xs">
+                  <span class="font-bold uppercase"><%= issue["severity"] %></span>
+                  <span><%= issue["description"] %></span>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        <% end %>
+
+        <% if analysis[:recommendations].present? %>
+          <div class="mt-3">
+            <p class="text-xs font-semibold text-base-content/50 uppercase tracking-wide mb-2">Recomendaciones</p>
+            <ul class="list-disc list-inside text-sm text-base-content/70 space-y-1">
+              <% Array(analysis[:recommendations]).first(4).each do |rec| %>
+                <li><%= rec %></li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+      <% end %>
+
+      <p class="text-xs text-base-content/40 mt-3">Auditado: <%= web_audit.audited_at&.strftime("%d/%m/%Y %H:%M") %></p>
+    <% end %>
+  </div>
+</div>

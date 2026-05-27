@@ -1,0 +1,33 @@
+<tr id="<%= dom_id(prospect) %>">
+  <td>
+    <div class="font-medium"><%= prospect.business_name %></div>
+    <% if prospect.phone.present? %>
+      <div class="text-xs text-base-content/50"><%= prospect.phone %></div>
+    <% end %>
+  </td>
+  <td class="text-sm"><%= prospect.city %></td>
+  <td>
+    <% if prospect.has_website? %>
+      <% if prospect.web_audit %>
+        <div class="badge <%= score_badge_class(prospect.web_audit.seo_score) %> badge-sm">
+          SEO <%= prospect.web_audit.seo_score %>
+        </div>
+      <% else %>
+        <div class="badge badge-info badge-sm badge-outline">Pendiente</div>
+      <% end %>
+    <% else %>
+      <div class="badge badge-warning badge-sm">Sin web</div>
+    <% end %>
+  </td>
+  <td>
+    <div class="badge badge-sm text-white" style="background-color: <%= prospect.pipeline_stage.color %>">
+      <%= prospect.pipeline_stage.name %>
+    </div>
+  </td>
+  <td class="text-sm text-base-content/50">
+    <%= prospect.found_at ? prospect.found_at.strftime("%d/%m/%Y") : "—" %>
+  </td>
+  <td>
+    <%= link_to "Ver →", prospect, class: "btn btn-ghost btn-xs" %>
+  </td>
+</tr>

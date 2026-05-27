@@ -1,0 +1,104 @@
+<% content_for :title, "Dashboard — AI Prospector" %>
+
+<%= turbo_stream_from "scan_jobs" %>
+
+<div class="flex items-center justify-between mb-6">
+  <div>
+    <h1 class="text-2xl font-bold">Dashboard</h1>
+    <p class="text-sm text-base-content/60 mt-0.5">Resumen del pipeline de prospectos</p>
+  </div>
+  <%= form_with url: scan_jobs_path, method: :post do |f| %>
+    <%= f.submit "Escanear Ahora", class: "btn btn-primary",
+        data: { turbo_submits_with: "Escaneando..." } %>
+  <% end %>
+</div>
+
+<%= render "dashboard/stats",
+    total_prospects: @total_prospects,
+    without_website: @without_website,
+    low_seo_count:   @low_seo_count,
+    found_this_week: @found_this_week %>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+  <div class="card bg-base-100 shadow-sm" id="last_scan_card">
+    <div class="card-body">
+      <h2 class="card-title text-sm">Último Scan</h2>
+      <% if @last_scan %>
+        <div class="flex items-center gap-3 mt-1">
+          <div class="badge <%= @last_scan.status == 'completed' ? 'badge-success' :
+                                @last_scan.status == 'running'   ? 'badge-info' :
+                                @last_scan.status == 'failed'    ? 'badge-error' :
+                                                                   'badge-ghost' %>">
+            <%= @last_scan.status %>
+          </div>
+          <span class="text-sm text-base-content/60">
+            <%= @last_scan.trigger == 'manual' ? 'Manual' : 'Automático' %>
+            &middot; <%= @last_scan.created_at.strftime("%d/%m/%Y %H:%M") %>
+          </span>
+        </div>
+        <div class="stats stats-horizontal bg-base-200 rounded-xl mt-3">
+          <div class="stat px-4 py-3">
+            <div class="stat-title text-xs">Encontrados</div>
+            <div class="stat-value text-lg"><%= @last_scan.prospects_found || 0 %></div>
+          </div>
+          <div class="stat px-4 py-3">
+            <div class="stat-title text-xs">Nuevos</div>
+            <div class="stat-value text-lg"><%= @last_scan.prospects_new || 0 %></div>
+          </div>
+        </div>
+        <% if @last_scan.error_message %>
+          <div class="alert alert-error mt-2 py-2 text-xs"><%= @last_scan.error_message %></div>
+        <% end %>
+      <% else %>
+        <p class="text-sm text-base-content/40 mt-2">Ningún scan ejecutado aún.</p>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="card bg-base-100 shadow-sm">
+    <div class="card-body">
+      <h2 class="card-title text-sm">Prospectos por Ciudad</h2>
+      <% if @prospects_by_city.any? %>
+        <ul class="mt-2 space-y-1">
+          <% total = @prospects_by_city.sum(&:last).to_f %>
+          <% @prospects_by_city.first(8).each do |city, count| %>
+            <li class="flex items-center gap-2 text-sm">
+              <span class="flex-1 truncate"><%= city %></span>
+              <div class="w-24 bg-base-200 rounded-full h-1.5 shrink-0">
+                <div class="bg-primary h-1.5 rounded-full" style="width: <%= [(count / total * 100).round, 100].min %>%"></div>
+              </div>
+              <span class="font-semibold w-6 text-right tabular-nums"><%= count %></span>
+            </li>
+          <% end %>
+        </ul>
+        <% if @prospects_by_city.size > 8 %>
+          <p class="text-xs text-base-content/40 mt-2">+<%= @prospects_by_city.size - 8 %> ciudades más</p>
+        <% end %>
+      <% else %>
+        <p class="text-sm text-base-content/40 mt-2">Sin prospectos aún.</p>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="card bg-base-100 shadow-sm">
+    <div class="card-body">
+      <h2 class="card-title text-sm">Configuración Activa</h2>
+      <div class="space-y-2 mt-2">
+        <% [
+          ["Ciudad", @search_config.city],
+          ["Radio", "#{@search_config.radius_km} km"],
+          ["Auto-scan", @search_config.auto_scan_enabled? ? "Activado" : "Desactivado"],
+          ["Máx prospectos", @search_config.max_prospects_per_scan]
+        ].each do |label, value| %>
+          <div class="flex justify-between text-sm">
+            <span class="text-base-content/60"><%= label %></span>
+            <span class="font-medium"><%= value %></span>
+          </div>
+        <% end %>
+      </div>
+      <div class="card-actions mt-4">
+        <%= link_to "Editar configuración →", search_config_path, class: "link link-primary text-xs" %>
+      </div>
+    </div>
+  </div>
+</div>

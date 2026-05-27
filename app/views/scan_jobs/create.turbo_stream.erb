@@ -1,0 +1,17 @@
+<%= turbo_stream.replace "last_scan_card" do %>
+  <div class="card bg-base-100 shadow-sm" id="last_scan_card">
+    <div class="card-body">
+      <h2 class="card-title text-sm">Último Scan</h2>
+      <div class="flex items-center gap-3 mt-1">
+        <div class="badge badge-info">running</div>
+        <span class="text-sm text-base-content/60">
+          Manual &middot; <%= @scan_job.created_at.strftime("%d/%m/%Y %H:%M") %>
+        </span>
+      </div>
+      <div class="flex items-center gap-2 mt-3 text-sm text-base-content/60">
+        <span class="loading loading-spinner loading-xs"></span>
+        Buscando negocios en <%= @scan_job.search_config.city %>... esto puede tardar unos minutos.
+      </div>
+    </div>
+  </div>
+<% end %>

@@ -1,0 +1,160 @@
+<% content_for :title, "Configuración — AI Prospector" %>
+
+<h1 class="text-2xl font-bold mb-8">Configuración del Agente</h1>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <%# Configuración de búsqueda %>
+  <div class="card bg-base-100 shadow-sm">
+    <div class="card-body">
+      <h2 class="card-title text-sm">Búsqueda</h2>
+      <%= form_with model: @config, url: search_config_path, method: :patch do |f| %>
+        <div class="space-y-3 mt-2"
+             data-controller="location">
+
+          <%# País %>
+          <fieldset class="fieldset">
+            <legend class="fieldset-legend">País</legend>
+            <%= f.select :country,
+                LocationData::COUNTRIES.map { |code, name| [name, code] },
+                { selected: @config.country },
+                class: "select w-full",
+                data: { location_target: "country", action: "change->location#countryChanged" } %>
+          </fieldset>
+
+          <%# Estado %>
+          <fieldset class="fieldset">
+            <legend class="fieldset-legend">Estado</legend>
+            <%= f.select :state, [],
+                { selected: @config.state },
+                class: "select w-full",
+                disabled: @config.state.blank?,
+                data: {
+                  location_target: "state",
+                  action:          "change->location#stateChanged",
+                  current:         @config.state
+                } %>
+          </fieldset>
+
+          <%# Ciudad %>
+          <fieldset class="fieldset">
+            <legend class="fieldset-legend">Ciudad</legend>
+            <%= f.select :city, [],
+                { selected: @config.city },
+                class: "select w-full",
+                disabled: @config.city.blank?,
+                data: {
+                  location_target: "city",
+                  current:         @config.city
+                } %>
+          </fieldset>
+
+          <div class="grid grid-cols-2 gap-4">
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend">Radio (km)</legend>
+              <%= f.select :radius_km,
+                  [[" 10 km", 10], [" 15 km", 15], [" 20 km", 20], [" 50 km", 50]],
+                  { selected: @config.radius_km },
+                  class: "select w-full" %>
+            </fieldset>
+            <fieldset class="fieldset">
+              <legend class="fieldset-legend">Máx prospectos</legend>
+              <%= f.select :max_prospects_per_scan,
+                  [[" 10", 10], [" 20", 20], [" 50", 50], [" 100", 100]],
+                  { selected: @config.max_prospects_per_scan },
+                  class: "select w-full" %>
+            </fieldset>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between mt-4 p-3 bg-base-200 rounded-xl">
+          <label class="label gap-3 cursor-pointer">
+            <%= f.check_box :auto_scan_enabled, class: "toggle toggle-primary" %>
+            <span class="label-text font-medium">Auto-scan</span>
+          </label>
+          <div class="flex items-center gap-2">
+            <span class="text-sm text-base-content/60">Cada</span>
+            <%= f.number_field :auto_scan_interval_hours, min: 12, max: 168, class: "input input-sm w-20" %>
+            <span class="text-sm text-base-content/60">horas</span>
+          </div>
+        </div>
+
+        <div class="card-actions mt-4">
+          <%= f.submit "Guardar Configuración", class: "btn btn-primary w-full" %>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <%# Pipeline stages %>
+  <div class="card bg-base-100 shadow-sm">
+    <div class="card-body">
+      <h2 class="card-title text-sm">Etapas del Pipeline</h2>
+      <ul class="divide-y divide-base-200 mt-2">
+        <% @stages.each do |stage| %>
+          <li class="flex items-center gap-3 py-2">
+            <span class="w-3 h-3 rounded-full shrink-0" style="background-color: <%= stage.color %>"></span>
+            <span class="text-sm flex-1"><%= stage.name %></span>
+            <% if stage.is_final? %>
+              <div class="badge badge-ghost badge-xs">Final</div>
+            <% end %>
+            <%= button_to "✕", pipeline_stage_path(stage), method: :delete,
+                class: "btn btn-ghost btn-xs text-error",
+                data: { turbo_confirm: "¿Eliminar etapa '#{stage.name}'?" } %>
+          </li>
+        <% end %>
+      </ul>
+      <%= form_with url: pipeline_stages_path, method: :post, class: "flex gap-2 mt-4" do |f| %>
+        <%= f.text_field :pipeline_stage_name,
+            name: "pipeline_stage[name]",
+            placeholder: "Nueva etapa",
+            class: "input input-sm flex-1" %>
+        <%= f.color_field :pipeline_stage_color,
+            name: "pipeline_stage[color]",
+            value: "#6366f1",
+            class: "w-10 h-10 rounded border border-base-300 p-1 cursor-pointer" %>
+        <%= f.submit "Agregar", class: "btn btn-sm btn-neutral" %>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<%# Historial de scans %>
+<div class="card bg-base-100 shadow-sm mt-6">
+  <div class="card-body">
+    <div class="flex items-center justify-between">
+      <h2 class="card-title text-sm">Historial de Scans</h2>
+      <%= link_to "Ver todos →", scan_jobs_path, class: "link link-primary text-xs" %>
+    </div>
+    <div class="overflow-x-auto mt-2">
+      <table class="table table-sm">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Tipo</th>
+            <th>Estado</th>
+            <th class="text-right">Encontrados</th>
+            <th class="text-right">Nuevos</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @scan_jobs.each do |job| %>
+            <tr>
+              <td class="text-base-content/60"><%= job.created_at.strftime("%d/%m/%Y %H:%M") %></td>
+              <td><%= job.trigger == 'manual' ? 'Manual' : 'Auto' %></td>
+              <td>
+                <div class="badge badge-sm
+                  <%= job.status == 'completed' ? 'badge-success' :
+                      job.status == 'running'   ? 'badge-info' :
+                      job.status == 'failed'    ? 'badge-error' : 'badge-ghost' %>">
+                  <%= job.status %>
+                </div>
+              </td>
+              <td class="text-right"><%= job.prospects_found || 0 %></td>
+              <td class="text-right"><%= job.prospects_new || 0 %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

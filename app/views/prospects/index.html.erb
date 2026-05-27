@@ -1,0 +1,71 @@
+<% content_for :title, "Prospectos — AI Prospector" %>
+
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-bold">Prospectos</h1>
+  <span class="badge badge-ghost badge-lg"><%= @prospects.total_count %> en total</span>
+</div>
+
+<div class="card bg-base-100 shadow-sm mb-6">
+  <div class="card-body py-4">
+    <%= form_with url: prospects_path, method: :get, class: "flex flex-wrap gap-3 items-end" do |f| %>
+      <fieldset class="fieldset py-0">
+        <legend class="fieldset-legend">Ciudad</legend>
+        <%= f.text_field :city, value: params[:city], placeholder: "Todas",
+            class: "input input-sm w-36" %>
+      </fieldset>
+      <fieldset class="fieldset py-0">
+        <legend class="fieldset-legend">Sitio Web</legend>
+        <%= f.select :has_website,
+            [["Todos", ""], ["Con web", "true"], ["Sin web", "false"]],
+            { selected: params[:has_website] },
+            class: "select select-sm" %>
+      </fieldset>
+      <fieldset class="fieldset py-0">
+        <legend class="fieldset-legend">Etapa</legend>
+        <%= f.select :pipeline_stage_id,
+            [["Todas", ""]] + @pipeline_stages.map { |s| [s.name, s.id] },
+            { selected: params[:pipeline_stage_id] },
+            class: "select select-sm" %>
+      </fieldset>
+      <fieldset class="fieldset py-0">
+        <legend class="fieldset-legend">SEO mín</legend>
+        <%= f.number_field :min_seo, value: params[:min_seo], min: 0, max: 100, placeholder: "0",
+            class: "input input-sm w-20" %>
+      </fieldset>
+      <%= f.submit "Filtrar", class: "btn btn-primary btn-sm" %>
+      <% if [:city, :has_website, :pipeline_stage_id, :min_seo, :max_seo].any? { |p| params[p].present? } %>
+        <%= link_to "Limpiar", prospects_path, class: "btn btn-ghost btn-sm" %>
+      <% end %>
+    <% end %>
+  </div>
+</div>
+
+<div class="card bg-base-100 shadow-sm overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="table table-zebra">
+      <thead>
+        <tr>
+          <th>Negocio</th>
+          <th>Ciudad</th>
+          <th>Web / SEO</th>
+          <th>Etapa</th>
+          <th>Encontrado</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if @prospects.empty? %>
+          <tr>
+            <td colspan="6" class="text-center text-base-content/40 py-10">No hay prospectos que coincidan.</td>
+          </tr>
+        <% else %>
+          <%= render @prospects %>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="mt-4 flex justify-center">
+  <%= paginate @prospects %>
+</div>

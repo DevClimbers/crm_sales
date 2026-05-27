@@ -1,0 +1,39 @@
+<% content_for :title, "Iniciar sesión — AI Prospector" %>
+
+<div class="min-h-screen flex items-center justify-center bg-base-200 -mt-8">
+  <div class="card bg-base-100 shadow-xl w-full max-w-sm">
+    <div class="card-body">
+      <div class="text-center mb-6">
+        <h1 class="text-2xl font-bold text-primary">AI Prospector CRM</h1>
+        <p class="text-sm text-base-content/60 mt-1">Inicia sesión para continuar</p>
+      </div>
+
+      <% if flash[:alert] %>
+        <div role="alert" class="alert alert-error mb-2">
+          <span class="text-sm"><%= flash[:alert] %></span>
+        </div>
+      <% end %>
+
+      <%= form_with url: login_path, method: :post do |f| %>
+        <fieldset class="fieldset mb-4">
+          <%= f.label :email, "Email", class: "fieldset-legend" %>
+          <%= f.email_field :email,
+              placeholder: "admin@ejemplo.com",
+              autocomplete: "email",
+              required: true,
+              class: "input w-full" %>
+        </fieldset>
+
+        <fieldset class="fieldset mb-6">
+          <%= f.label :password, "Contraseña", class: "fieldset-legend" %>
+          <%= f.password_field :password,
+              autocomplete: "current-password",
+              required: true,
+              class: "input w-full" %>
+        </fieldset>
+
+        <%= f.submit "Iniciar sesión", class: "btn btn-primary w-full" %>
+      <% end %>
+    </div>
+  </div>
+</div>

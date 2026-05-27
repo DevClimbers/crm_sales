@@ -1,0 +1,14 @@
+<%= turbo_stream.prepend "activities", partial: "activities/activity", locals: { activity: @activity } %>
+<%= turbo_stream.replace "new_activity" do %>
+  <%= turbo_frame_tag "new_activity" do %>
+    <%= form_with model: [@prospect, Activity.new], class: "flex gap-3 mb-5" do |f| %>
+      <%= f.select :activity_type,
+          Activity::TYPES.map { |t| [t.capitalize, t] },
+          {},
+          class: "rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500" %>
+      <%= f.text_field :description, placeholder: "Describe la actividad...",
+          class: "flex-1 rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500" %>
+      <%= f.submit "Agregar", class: "bg-indigo-600 hover:bg-indigo-700 text-white text-sm px-4 py-2 rounded-lg cursor-pointer" %>
+    <% end %>
+  <% end %>
+<% end %>

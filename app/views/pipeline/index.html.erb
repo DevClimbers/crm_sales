@@ -1,0 +1,41 @@
+<% content_for :title, "Pipeline — AI Prospector" %>
+
+<div class="flex items-center justify-between mb-4">
+  <h1 class="text-2xl font-bold">Pipeline</h1>
+  <div class="flex items-center gap-3">
+    <span class="text-sm text-base-content/50"><%= @prospects.count %> prospectos</span>
+    <%= link_to "Configurar etapas →", search_config_path, class: "link link-primary text-xs" %>
+  </div>
+</div>
+
+<%# Board — horizontal scroll, columns fill viewport height %>
+<div class="overflow-x-auto -mx-6 px-6 pb-4" style="max-height: calc(100vh - 160px);">
+  <div class="flex min-w-max h-full divide-x divide-base-300 border border-base-300 rounded-xl overflow-hidden bg-base-100 shadow-sm">
+    <% @stages.each do |stage| %>
+      <% stage_prospects = @prospects.select { |p| p.pipeline_stage_id == stage.id } %>
+
+      <div class="w-72 shrink-0 flex flex-col" style="min-height: calc(100vh - 200px);">
+
+        <%# Column header %>
+        <div class="px-4 py-3 border-b border-base-300 bg-base-100" style="border-top: 3px solid <%= stage.color %>;">
+          <div class="flex items-center gap-2">
+            <span class="font-semibold text-sm flex-1 truncate"><%= stage.name %></span>
+            <span class="badge badge-sm" style="background-color: <%= stage.color %>20; color: <%= stage.color %>; border-color: <%= stage.color %>40;">
+              <%= stage_prospects.count %>
+            </span>
+          </div>
+        </div>
+
+        <%# Drop zone — flex-1 so it fills remaining height %>
+        <div class="flex-1 p-2 space-y-2 overflow-y-auto bg-base-200/40"
+             data-controller="drag"
+             data-drag-stage-id-value="<%= stage.id %>">
+          <% stage_prospects.each do |prospect| %>
+            <%= render "pipeline/card", prospect: prospect %>
+          <% end %>
+        </div>
+
+      </div>
+    <% end %>
+  </div>
+</div>
