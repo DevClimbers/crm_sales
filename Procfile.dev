@@ -1,2 +1,3 @@
 web: bin/rails server
-css: bin/rails tailwindcss:watch
+css: npm run watch:css
+# worker: bundle exec sidekiq   # Uncomment when Redis is available

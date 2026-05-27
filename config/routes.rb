@@ -27,6 +27,10 @@ Rails.application.routes.draw do
     collection { patch :reorder }
   end
 
+  # Cascading location dropdowns
+  get "/locations/states", to: "locations#states"
+  get "/locations/cities",  to: "locations#cities"
+
   # Sidekiq Web UI
   mount Sidekiq::Web => "/sidekiq"
 end

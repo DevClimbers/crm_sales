@@ -1,0 +1,13 @@
+{
+  "name": "crm-sales",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build:css": "tailwindcss -i ./app/assets/tailwind/application.css -o ./app/assets/builds/tailwind.css --minify",
+    "watch:css": "tailwindcss -i ./app/assets/tailwind/application.css -o ./app/assets/builds/tailwind.css --watch"
+  },
+  "devDependencies": {
+    "daisyui": "latest",
+    "tailwindcss": "latest"
+  }
+}
